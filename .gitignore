@@ -1,0 +1,9 @@
+node_modules
+dist
+
+# local tools, agent skills and design scratch
+.reanimate
+.agents
+.claude
+.iflow
+hero-options

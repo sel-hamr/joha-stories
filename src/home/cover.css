@@ -1,0 +1,119 @@
+/* The cover: one shot, planes from back to front. --h is the height of the shot; everything tall is a share of it. */
+.cover { --h: clamp(600px, 100svh, 66vw); position: relative; height: var(--h); margin: -76px calc(50% - 50vw) clamp(28px, 4vw, 56px); overflow: clip; color: var(--paper); --ride: calc(var(--h) * .68); --sun: calc(var(--h) * .8); --sun-bottom: 16%; }
+.home .cover h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.shot, .shot .plane, .dusk, .vignette, .dust, .first-stars { position: absolute; inset: 0; }
+.shot { overflow: hidden; background: #6d2417; }
+.shot svg { overflow: visible; }
+/* a plain sky, with nothing in it to compete with the name. ::after is the same sky an hour later */
+.dusk { background: linear-gradient(#4a1a1e 0, #8a3222 30%, #cc5f2e 58%, #ee9a4c 82%); }
+.dusk::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#24142c 0, #57223a 32%, #a8443c 60%, #e58050 82%); opacity: 0; }
+.first-stars { width: 100%; height: 34%; fill: #ffdca0; }
+
+/* the sun, and its light in the air */
+.sunrise { position: absolute; left: 50%; bottom: var(--sun-bottom); width: var(--sun); aspect-ratio: 1; translate: -50% 0; }
+.sunrise > * { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
+.glow { width: 260%; aspect-ratio: 1; background: radial-gradient(closest-side, #ffc46ecc 0, #f9a04f80 38%, #f08a4530 66%, #0000 100%); }
+.glow.late { background: radial-gradient(closest-side, #ff9d5ccc 0, #ee6f4a80 38%, #c94a4a30 66%, #0000 100%); opacity: 0; }
+.sun-disc { width: 100%; }
+
+/* the name */
+.name-plane { top: 100px !important; }
+.name { position: absolute; left: 50%; translate: -50% 0; width: calc(100% - var(--side) * 2); max-width: calc(var(--h) * 1.62); height: auto; }
+.name .cast { fill: #4d1a18; }
+.home .name.tall { display: none; }
+
+/* land: each strip is three equal stretches, and slides by exactly one of them */
+.strip { position: absolute; left: -40px; bottom: 0; display: flex; height: 100%; }
+.stretch { position: relative; flex: none; width: calc(var(--ride) * 2.6); height: 100%; }
+.dune { position: absolute; inset: 0; width: calc(100% + 1px); height: 100%; }
+.strip.far { height: 27%; }
+.strip.mid { height: 24%; bottom: -2%; }
+.town { position: absolute; left: 1%; bottom: 61%; width: calc(var(--ride) * 1.02); height: auto; }
+.town.other { left: 59%; transform: scaleX(-1); }
+.palms { position: absolute; left: 37%; bottom: 70%; width: calc(var(--ride) * .48); height: auto; }
+.palms.lone { left: 84%; bottom: 62%; }
+.ground { position: absolute; inset-inline: 0; bottom: -1px; height: 22%; }
+.sand { position: absolute; inset: 24% 0 0; background: url('./img/stipple-ink.png') 0 100% / calc(100% / 3) 100%; transform: scaleY(-1); opacity: .22; mask: linear-gradient(#000 62%, #0000); }
+.tuft { position: absolute; width: calc(var(--ride) * .055 * var(--k)); height: auto; }
+
+/* Joha, lit from behind */
+.ride-in { position: absolute; left: 50%; bottom: 8.5%; height: var(--ride); aspect-ratio: 470 / 465; translate: -50% 0; }
+.ride-in svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rider { filter: drop-shadow(0 -3px 0 #ffd791); }
+.paint { position: absolute; }
+.rider-shadow { opacity: .5; transform-origin: 50% 96.8%; transform: scaleY(-.3) skewX(-20deg); mask: linear-gradient(#0000 58%, #000 97%); }
+.rider-shadow * { fill: var(--ink); }
+.rider-shadow [fill='none'] { fill: none; stroke: var(--ink); }
+.rider-shadow :is(image, .popup-book) { display: none; }
+[dir='rtl'] .ride-in { transform: scaleX(-1); }
+.dust i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #ffe2a8; opacity: .7; }
+.dust i:nth-child(3n) { width: 8px; height: 8px; opacity: .4; }
+.vignette { background: radial-gradient(95% 110% at 50% 62%, #0000 52%, #1c0a1280 100%), linear-gradient(#1c0a1299, #0000 11%); mask: linear-gradient(#000 74%, #0000 88%); }
+
+/* the way in */
+.star-button { position: absolute; z-index: 1; inset-inline-end: max(var(--side), 50% - var(--h) * .81); bottom: 4.5%; width: clamp(140px, 13.200vw, 200px); aspect-ratio: 1; display: grid; place-items: center; transition: scale .4s cubic-bezier(.3, 1.6, .5, 1); }
+.star-button svg { position: absolute; inset: 0; transition: rotate .8s cubic-bezier(.2, .8, .2, 1); }
+.star-button span { position: relative; width: 58%; text-align: center; font: 400 clamp(21px, 2vw, 31px)/1 var(--poster); text-wrap: balance; color: var(--cream); transition: color .2s; }
+.star-button:hover { scale: 1.06; }
+.star-button:hover svg { rotate: 45deg; }
+.star-button:hover span { color: var(--gold); }
+html:lang(ar) .star-button span { line-height: 1.2; }
+
+/* over the cover the header is only type on sky; it becomes the dark bar once you scroll */
+.bar { transition: background .3s, box-shadow .3s; }
+.bar.on-cover { background: none; box-shadow: none; }
+.home .bar.on-cover .btn { display: none; }
+@media (min-width: 1121px) { .links { position: absolute; left: 50%; translate: -50% 0; } .langs { margin-inline-start: auto; } }
+.bar.on-cover .links a::after { display: none; }
+
+/* Motion. The first frame is already the whole picture; then the sun comes up behind the name, and
+   over the next minute it goes down again and stays low (--dusk).
+   --beat is one full stride. The near ground covers exactly the distance the hooves do, so the feet don't skate. */
+.cover { --beat: 1.5s; --dusk: 60s cubic-bezier(.4, 0, .5, 1) 5s both; }
+@media (prefers-reduced-motion: no-preference) {
+  .sunrise { animation: sunrise 2.8s cubic-bezier(.2, .7, .2, 1) both, sunset var(--dusk); }
+  .dusk::after, .glow.late { animation: later var(--dusk); }
+  .glow:not(.late) { animation: later var(--dusk) reverse; }
+  .name .rise { animation: name-rise 1.5s cubic-bezier(.2, 1.15, .4, 1) both; animation-delay: calc(var(--i) * .09s); }
+  .dust i { animation: dust 9s linear infinite; animation-delay: calc(var(--i) * -1.7s); }
+  .first-stars path { transform-box: fill-box; transform-origin: 50% 50%; animation: twinkle 4s ease-in-out infinite alternate; }
+  .first-stars path:nth-child(2n) { animation-delay: -2.2s; }
+
+  /* the walk */
+  .strip { animation: pass linear infinite; will-change: transform; }
+  .strip.near { animation-duration: calc(var(--beat) * 12.2); }
+  .strip.mid { animation-duration: calc(var(--beat) * 44); }
+  .strip.far { animation-duration: calc(var(--beat) * 120); }
+  [dir='rtl'] .strip { animation-direction: reverse; }
+  .ride-in .leg { transform-box: fill-box; animation: step var(--beat) linear infinite; }
+  .ride-in .leg.hind { transform-origin: 51% 17%; }
+  .ride-in .leg.fore { transform-origin: 88% 5%; animation-delay: calc(var(--beat) * -.75); }
+  .ride-in .leg.hind.far { transform-origin: 50% 6%; animation-delay: calc(var(--beat) * -.5); }
+  .ride-in .leg.fore.far { transform-origin: 50% 6%; animation-delay: calc(var(--beat) * -.25); }
+  .ride-in .trunk { animation: bob calc(var(--beat) / 2) ease-in-out infinite alternate; }
+  .ride-in .nod { transform-box: fill-box; transform-origin: 0 60%; animation: nod var(--beat) ease-in-out infinite; }
+  .ride-in .tail { animation-duration: calc(var(--beat) * 1.5); }
+}
+@keyframes sunrise { from { transform: translateY(26%); } }
+@keyframes sunset { to { translate: -50% calc(var(--h) * .3); } }
+@keyframes later { from { opacity: 0; } to { opacity: 1; } }
+@keyframes name-rise { from { transform: translateY(190px); } }
+@keyframes pass { to { transform: translateX(calc(var(--ride) * -2.6)); } }
+/* on the ground for 60% of the stride, then lifted and swung forward */
+@keyframes step { 0% { transform: rotate(-13deg); } 60% { transform: rotate(13deg); } 78% { transform: translateY(-9px) rotate(3deg); } 92% { transform: translateY(-4px) rotate(-12deg); } 100% { transform: rotate(-13deg); } }
+@keyframes bob { from { transform: translateY(-1.5px); } to { transform: translateY(2.5px); } }
+@keyframes dust { from { transform: none; opacity: 0; } 20%, 70% { opacity: .7; } to { transform: translate(-16vw, -9vh); opacity: 0; } }
+@keyframes twinkle { from { opacity: .35; } to { opacity: 1; } }
+
+/* portrait */
+@media (max-width: 760px) {
+  .cover { margin-top: -66px; margin-bottom: 112px; overflow: visible; --h: clamp(470px, 139vw, 1000px); --ride: 90vw; --sun: 92vw; --sun-bottom: 13%; }
+  /* Joha rides lower here, clear of the dot of the jeem */
+  html:lang(ar) .cover { --h: clamp(560px, 166vw, 1100px); --ride: 74vw; }
+  .name-plane { top: 82px !important; }
+  .name { max-width: none; }
+  .home .name.wide { display: none; }
+  .home .name.tall { display: block; }
+  .star-button { inset-inline-end: auto; left: 50%; bottom: -92px; translate: -50% 0; width: 136px; }
+  .star-button span { width: 72%; font-size: 21px; }
+}

@@ -1,0 +1,206 @@
+:root {
+  --cream: #f9eacd;
+  --gold: #f0c27a;
+  --ink: #3a2a1c;
+  /* Outfit (variable, 100–900), self-hosted via @fontsource-variable/outfit; system UI fonts as the fallback. */
+  --display: 'Outfit Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --serif: 'Outfit Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --sans: 'Outfit Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
+  --arabic: 'SF Arabic', 'Geeza Pro', 'Segoe UI', 'Noto Naskh Arabic', sans-serif;
+  --edge: clamp(20px, 3.6vw, 68px);
+  /* the HUD is ink on a painted page by day, and cream on the indigo sheet of the night tale */
+  --paper: #f5ecdb;
+  --ui: #3a2a1c;
+  --ui-soft: #6b5442;
+  --accent: #9a5a28;
+  --halo: #f5ecdbcc;
+  --btn: #fbf5e8d9;
+  --btn-hover: #f1e2c4;
+  --panel: #fbf5e8cc;
+  --line: #7a5a3a40;
+  color-scheme: light;
+}
+.night {
+  --paper: #1f2744;
+  --ui: #fff3d9;
+  --ui-soft: #e2dec6;
+  --accent: #f0c27a;
+  --halo: #0d1a28;
+  --btn: #22374bd6;
+  --btn-hover: #36506a;
+  --panel: #1c2c3cd0;
+  --line: #e6cf9a46;
+}
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; overflow: hidden; background: #f5ecdb; }
+body { font-family: var(--sans); text-rendering: optimizeLegibility; color: var(--ui); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+
+.table { position: fixed; inset: 0; overflow: hidden; user-select: none; color: var(--ui); background: var(--paper); transition: background .6s; }
+.table * { transition-property: color, background-color, border-color; transition-duration: .4s; }
+.scenery { position: absolute; inset: 0; pointer-events: none; }
+.sheet-paint { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+/* night falling inside a day tale (acts.js, light) */
+.dusk { position: absolute; inset: 0; pointer-events: none; background: #26346a; opacity: 0; mix-blend-mode: multiply; }
+.world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; outline: none; }
+.shade { position: absolute; inset: 0; pointer-events: none; transition: opacity .6s;
+  background: linear-gradient(180deg, #f5ecdb8c, transparent 20%, transparent 76%, #f5ecdbb3); }
+.night .shade { background: linear-gradient(180deg, #0e1a2a80, transparent 24%, transparent 72%, #0b1524d9); }
+
+.head, .bottom, .chapter { position: absolute; pointer-events: none; }
+/* while a page is turning the chapter text steps aside: 200 ms linear, as in the reference */
+.narration { transition: opacity .2s linear; }
+.in-turn .narration { opacity: 0; }
+.head button, .bottom button, .transport { pointer-events: auto; }
+
+/* until the book has opened there is only the book: the controls come in once it lies open */
+.table > .head, .table > .bottom, .table > .progress { transition: opacity .6s ease, visibility 0s; }
+.shut > .head, .shut > .bottom, .shut > .progress { opacity: 0; visibility: hidden; }
+/* the washes that keep the controls legible would fog the closed cover */
+.shut > .shade { opacity: 0; }
+.shut > .world { cursor: pointer; }
+
+.head { top: max(19px, env(safe-area-inset-top)); left: var(--edge); right: var(--edge); display: flex; justify-content: space-between; align-items: center; }
+.brand, nav, .head button, .eyebrow, .smallcap, .story-row, .story-at, .page-row, .page-row button, .read { display: flex; align-items: center; }
+.brand { gap: 11px; }
+.imprint { width: 34px; height: 34px; border-radius: 6px; display: grid; place-items: center; background: #f0d9a8; color: #5a3a1c; box-shadow: 0 2px 0 #b58a50, 0 4px 10px #0004; }
+.brand b { font: 700 21px/1.05 var(--display); letter-spacing: -0.5px; display: block; }
+.brand small { display: block; font: 500 8px/1.6 var(--mono); letter-spacing: 1.7px; color: var(--ui-soft); }
+nav { gap: 8px; }
+/* header tools: one frosted toolbar (segmented-control style) — hairline edge, layered soft shadow, quiet ghost buttons inside, one filled primary */
+.toolbar { gap: 2px; padding: 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line);
+  backdrop-filter: blur(12px) saturate(1.4); -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow: inset 0 1px 0 #ffffff59, 0 1px 2px #3a2a1c14, 0 10px 28px -12px #3a2a1c40; }
+.night .toolbar { box-shadow: inset 0 1px 0 #ffffff14, 0 1px 2px #0006, 0 12px 30px -12px #000a; }
+.toolbar-rule { width: 1px; height: 18px; margin: 0 4px; background: var(--line); flex: none; }
+.toolbar button, .lang { position: relative; gap: 7px; height: 32px; min-height: 0; padding: 0; padding-inline: 10px 12px; border: 0; border-radius: 10px; background: transparent;
+  color: var(--ui); font: 500 13px/1 var(--sans); letter-spacing: -0.1px; white-space: nowrap;
+  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease !important; }
+.toolbar button svg, .lang svg { color: var(--ui-soft); flex: none; transition: color .15s ease; }
+.toolbar button:hover, .lang:hover { background: color-mix(in srgb, var(--ui) 7%, transparent); }
+.toolbar button:hover svg, .lang:hover svg { color: var(--ui); }
+.toolbar button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.toolbar .icon-only { width: 32px; padding: 0; justify-content: center; }
+.toolbar .icon-only[aria-pressed='true'] svg { color: var(--accent); }
+.toolbar .primary { background: var(--ui); color: var(--paper); box-shadow: inset 0 1px 0 #ffffff26, 0 1px 2px #0003; }
+.toolbar .primary svg { color: inherit; opacity: .85; }
+.toolbar .primary:hover { background: color-mix(in srgb, var(--ui) 88%, var(--accent)); }
+/* language: a native select laid invisibly over a button-looking label */
+.lang { display: flex; align-items: center; pointer-events: auto; }
+.lang select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font: 500 14px var(--sans); }
+.lang option { color: #2a1e14; background: #fff7e2; }
+.lang:has(select:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* tooltips: small ink labels under the button after a short hover */
+.toolbar [data-tip]::after { content: attr(data-tip); position: absolute; top: calc(100% + 10px); left: 50%; translate: -50% -4px; padding: 6px 9px; border-radius: 7px;
+  background: #2a1e14; color: #f5ecdb; font: 500 11.5px/1 var(--sans); letter-spacing: 0; white-space: nowrap; pointer-events: none;
+  box-shadow: 0 6px 16px -6px #0008; opacity: 0; transition: opacity .15s ease, translate .15s ease; transition-delay: 0s; }
+.toolbar [data-tip]:hover::after, .toolbar [data-tip]:focus-visible::after { opacity: 1; translate: -50% 0; transition-delay: .35s; }
+
+/* the tale's title floats in the middle of the sky as a page lands, then fades away */
+.chapter { top: clamp(79px, 10.3vh, 125px); left: 50%; width: max-content; max-width: min(80vw, 900px); text-align: center; text-shadow: 0 0 14px var(--halo), 0 0 3px var(--halo);
+  opacity: 0; translate: -50% -8px; transition: opacity .7s ease, translate .7s ease; }
+.chapter.shown { opacity: 1; translate: -50% 0; }
+.in-turn .chapter { opacity: 0; transition-duration: .2s; }
+.chapter h1 { font: 700 clamp(32px, 4.2vw, 64px)/1.05 var(--display); margin: 0; letter-spacing: -0.035em; text-wrap: balance; }
+/* never seen: holds the space the old top-left title block took, so the camera frames the book as it always did */
+.title-room { position: absolute; top: clamp(79px, 10.3vh, 125px); left: var(--edge); max-width: min(46vw, 640px); visibility: hidden; pointer-events: none; }
+.title-room .eyebrow { display: flex; gap: 8px; font: 500 9px/1.5 var(--mono); letter-spacing: 1.5px; text-transform: uppercase; }
+.title-room .eyebrow span { width: 26px; height: 1px; }
+.title-room h1 { font: 700 clamp(32px, 4.2vw, 64px)/1.05 var(--display); letter-spacing: -.035em; margin: 5px 0 4px; }
+.title-room p { margin: 0; }
+.title-room .region { font: 400 16px/1.4 var(--sans); }
+.title-room .hint { font: 600 12px/1.6 var(--sans); margin-top: 10px; }
+
+.bottom { left: var(--edge); right: var(--edge); bottom: max(22px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.narration { max-width: min(53%, 570px); }
+.narration p { font: 500 clamp(17px, 1.5vw, 22px)/1.4 var(--sans); letter-spacing: -0.012em; margin: 6px 0; color: var(--ui); text-wrap: pretty; text-shadow: 0 0 12px var(--halo), 0 0 3px var(--halo); }
+.read { gap: 6px; background: none; border: 0; padding: 4px 0; font: 600 12px var(--sans); color: var(--ui); border-bottom: 1px solid var(--accent); }
+.read:disabled { opacity: .5; }
+
+.transport { width: clamp(330px, 30vw, 440px); padding: 8px 8px 5px; background: var(--panel); border: 1px solid var(--line); border-radius: 13px; backdrop-filter: blur(7px); }
+/* the tale: the one filled button moves it on */
+.story-row { gap: 6px; justify-content: space-between; }
+.story-row button { flex: none; height: 38px; padding: 0; border: 1px solid var(--line); border-radius: 19px; background: var(--btn); color: var(--ui); display: flex; align-items: center; justify-content: center; gap: 8px; }
+#previous, #next { min-width: 88px; padding: 0 13px; font: 600 14px/1 var(--sans); }
+#next { border-color: transparent; background: var(--ui); color: var(--paper); }
+.story-row button:hover { background: var(--btn-hover); }
+#next:hover { background: color-mix(in srgb, var(--ui) 86%, var(--accent)); }
+#previous[aria-disabled='true'], #next[aria-disabled='true'] { opacity: .4; cursor: default; background: transparent; color: var(--ui); border-color: var(--line); }
+.story-at { flex: 1; min-width: 0; justify-content: center; gap: 9px; }
+.story-at span { font: 600 14px/1.2 var(--sans); color: var(--ui); white-space: nowrap; }
+.story-at b, .page-row b { font: 500 12px/1.2 var(--mono); color: var(--ui-soft); flex: none; font-variant-numeric: tabular-nums; }
+/* the pages: quieter, in words, until the tale is told */
+.page-row { justify-content: space-between; gap: 6px; margin-top: 6px; padding-top: 4px; border-top: 1px solid var(--line); }
+.page-row button { min-width: 0; gap: 6px; height: 30px; padding: 0 9px; border: 0; border-radius: 15px; background: transparent; color: var(--ui-soft); font: 600 12px/1 var(--sans); white-space: nowrap; }
+.page-row button span { overflow: hidden; text-overflow: ellipsis; line-height: 1.6; }
+.page-row button svg { flex: none; }
+.page-row button:hover:not(:disabled) { background: var(--btn-hover); color: var(--ui); }
+.page-row button:disabled { opacity: .4; }
+.told #next-tale:not(:disabled) { background: var(--ui); color: var(--paper); }
+.told #next-tale:hover:not(:disabled) { background: color-mix(in srgb, var(--ui) 86%, var(--accent)); color: var(--paper); }
+.story-row button:focus-visible, .page-row button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* reading progress: hand-ruled dashes down the right edge, one per line of this tale; the line you are on is drawn longer */
+.progress { position: absolute; inset-inline-end: calc(var(--edge) * 0.5); top: 50%; translate: 0 -50%; width: 44px; padding: 12px 0;
+  cursor: pointer; touch-action: none; outline: none; }
+.progress:focus-visible .ruler { outline: 2px solid var(--accent); outline-offset: 8px; border-radius: 4px; }
+.ruler { position: relative; max-height: 44vh; }
+.dash { position: absolute; inset-inline-end: 0; width: 14px; height: 3px; margin-top: -1.5px; border-radius: 2px; background: var(--ui-soft); opacity: .45;
+  transition: background-color .25s, opacity .25s, width .25s !important; }
+.dash[data-read] { width: 20px; background: var(--accent); opacity: .8; }
+.dash[data-on] { width: 34px; background: var(--accent); opacity: 1; }
+
+.loading { position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; background: var(--paper); font: 500 17px var(--sans); letter-spacing: -0.01em; color: var(--ui); text-align: center; }
+.loading i { display: block; height: 2px; width: 180px; background: var(--accent); transform-origin: left; transition: transform .2s; }
+
+.backdrop { position: fixed; inset: 0; background: #2a1c1070; display: grid; place-items: center; padding: 24px; z-index: 5; }
+.sheet { position: relative; width: min(620px, 100%); max-height: 86vh; overflow: auto; padding: 34px 38px 30px; border-radius: 6px; color: var(--ink);
+  background: #f8e9c6; box-shadow: 0 3px 0 #c59a5f, 2px 14px 40px #0008;
+  background-image: radial-gradient(#0000 60%, #c5996033), repeating-linear-gradient(0deg, #0000 0 3px, #a06a2a06 3px 4px); }
+.sheet .smallcap { color: #a0622e; font: 600 11.5px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; padding-inline-end: 28px; }
+.sheet h2 { font: 700 34px/1.1 var(--display); letter-spacing: -0.03em; margin: 6px 0 16px; }
+.sheet h2 span { font: 500 22px var(--arabic); color: #a0622e; margin-inline-start: 8px; }
+.sheet p { font: 400 17px/1.6 var(--sans); letter-spacing: -0.01em; margin: 0 0 12px; }
+.sheet .moral { font-weight: 600; border-top: 1px solid #c59a5f88; padding-top: 12px; color: #7a4a22; }
+.sheet .close { position: absolute; top: 12px; inset-inline-end: 12px; border: 0; background: none; color: var(--ink); padding: 6px; border-radius: 50%; display: grid; }
+.sheet .close:hover { background: #0001; }
+
+@media (max-width: 720px) {
+  .chapter { max-width: 90vw; }
+  .title-room { max-width: 90vw; }
+  .bottom { flex-direction: column; align-items: stretch; }
+  .narration { max-width: none; }
+  .transport { width: auto; }
+  .progress { inset-inline-end: 6px; }
+  .ruler { max-height: 34vh; }
+  .head button span, .lang span { display: none; }
+  .head .toolbar button, .lang { padding: 0; width: 32px; justify-content: center; }
+}
+@media (max-width: 350px) { .story-at span { display: none; } .page-row { gap: 2px; } .page-row button, [dir='rtl'] .page-row button { gap: 3px; padding: 0 3px; font-size: 11px; letter-spacing: -.02em; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* reader header brand: the Paper Tales mark and the book title, in the toolbar's frosted material */
+.crumb { pointer-events: auto; text-decoration: none; display: flex; align-items: center; gap: 10px; height: 42px; padding: 0; padding-inline: 6px 14px; border-radius: 14px; color: var(--ui);
+  background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(12px) saturate(1.4); -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow: inset 0 1px 0 #ffffff59, 0 1px 2px #3a2a1c14, 0 10px 28px -12px #3a2a1c40; }
+.night .crumb { box-shadow: inset 0 1px 0 #ffffff14, 0 1px 2px #0006, 0 12px 30px -12px #000a; }
+.crumb .brand-mark { flex: none; }
+.crumb-text { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.crumb-home { font: 600 14px/1 var(--display); letter-spacing: -0.2px; }
+.crumb-text i { font-style: normal; color: var(--ui-soft); opacity: .6; font: 400 14px/1 var(--sans); }
+.crumb-text b { font: 500 13px/1 var(--sans); color: var(--ui-soft); }
+@media (max-width: 720px) {
+  .crumb-home, .crumb-text i { display: none; }
+}
+
+/* Arabic: letters join, so no tracking; they stand taller, so more line height. The page controls keep their
+   left and right, because the book itself still turns from right to left under them. */
+[dir='rtl'] .table :not(.title-room, .title-room *) { letter-spacing: 0; }
+[dir='rtl'] .chapter h1, [dir='rtl'] .sheet h2 { line-height: 1.35; }
+[dir='rtl'] .sheet p { line-height: 1.9; }
+[dir='rtl'] .story-at span, [dir='rtl'] .page-row button, [dir='rtl'] .sheet .smallcap { line-height: 1.6; font-size: 12.5px; }
+[dir='rtl'] .loading i { transform-origin: right; }
+[dir='rtl'] .story-row, [dir='rtl'] .page-row { direction: ltr; }
+[dir='rtl'] #previous, [dir='rtl'] #next { font-size: 15px; }
