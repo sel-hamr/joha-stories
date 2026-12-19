@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/home.webp" alt="Joha rides his donkey across the desert at sunset, reading a pop-up book." width="100%">
+  <a href="https://joha-stories.vercel.app"><img src="docs/images/home.webp" alt="Joha rides his donkey across the desert at sunset, reading a pop-up book." width="100%"></a>
 </p>
 
 <h1 align="center">Tales of Joha</h1>
@@ -8,6 +8,10 @@
   A pop-up book you open in the browser.<br>
   Twenty-one old tales about the wisest fool in the Arab world, acted out by paper puppets.<br>
   In English, French and Arabic.
+</p>
+
+<p align="center">
+  <a href="https://joha-stories.vercel.app"><b>Open the book</b></a>
 </p>
 
 <p align="center">
